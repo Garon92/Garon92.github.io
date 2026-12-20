@@ -16,9 +16,12 @@
 
   var STARA = 'garon92.github.io';
   var NOVA = 'garon.cz';
-  var APPKY = ['menu', 'matematika', 'cestina', 'spojovacka', 'tanky', 'komari', 'ryby', 'dots', 'KartyProNas', 'Naramky'];
-  /** Klíče localStorage, které patří stěhovaným appkám (ostatní appky na staré adrese mají jiné předpony). */
-  var KLICE = /^(?:g92:(?!anglictina:)|kpn:|naramky:|(?:matematika|cestina|spojovacka|tanky|komari|ryby|dots|menu)[._:-])/;
+  var APPKY = ['spojovacka', 'tanky', 'komari', 'ryby', 'dots', 'KartyProNas', 'Naramky'];
+  /**
+   * Klíče localStorage, které patří stěhovaným appkám (ostatní appky na staré adrese mají jiné předpony).
+   * Data zrušených appek (Menu, Matematika, Čeština) se nepřenáší, jen by zabírala místo v odkazu.
+   */
+  var KLICE = /^(?:g92:(?!anglictina:|(?:matematika|cestina|menu)[:@])|kpn:|naramky:|(?:spojovacka|tanky|komari|ryby|dots)[._:-])/;
   var ZNACKA = 'garon:prenos'; // garon.cz: data ze staré adresy už jednou přišla
   var PAUZA = 'garon:prenos-pauza'; // stará adresa: do kdy nepřesměrovávat
   var TAH = 'garon:prenos-tah'; // garon.cz, sessionStorage: v téhle relaci se pro data už šlo
@@ -134,7 +137,7 @@
     if (m) return m[1];
     if (klic.indexOf('kpn:') === 0) return 'KartyProNas';
     if (klic.indexOf('naramky:') === 0) return 'Naramky';
-    m = /^(matematika|cestina|spojovacka|tanky|komari|ryby|dots|menu)[._:-]/.exec(klic);
+    m = /^(spojovacka|tanky|komari|ryby|dots)[._:-]/.exec(klic);
     return m ? m[1] : klic;
   }
   function slouc(stara) {
