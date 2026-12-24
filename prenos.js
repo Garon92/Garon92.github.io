@@ -5,7 +5,8 @@
  * jako první skript v <head>:
  *  - na staré adrese sbalí data appek z localStorage a pošle je v kotvě odkazu
  *    na garon.cz/prenos/ (kotva se na žádný server neposílá),
- *  - na garon.cz při první návštěvě appky jednou zajde pro data na starou adresu,
+ *  - na garon.cz při první návštěvě Karet nebo Náramků jednou zajde pro data na
+ *    starou adresu (hry od verze 3.0 starý postup nepoužijí, tak nikam nechodí),
  *  - stránka garon.cz/prenos/ data zapíše tam, kde ještě nic není, a pokračuje
  *    do appky.
  * Když cokoli selže, appka běží dál tam, kde je. Data na staré adrese zůstávají.
@@ -17,6 +18,8 @@
   var STARA = 'garon92.github.io';
   var NOVA = 'garon.cz';
   var APPKY = ['spojovacka', 'tanky', 'komari', 'ryby', 'dots', 'KartyProNas', 'Naramky'];
+  /** Kdo přijde rovnou na garon.cz, zajde pro data na starou adresu jen u appek, které je umí použít. */
+  var CHODI_PRO_DATA = ['KartyProNas', 'Naramky'];
   /**
    * Klíče localStorage, které patří stěhovaným appkám (ostatní appky na staré adrese mají jiné předpony).
    * Data zrušených appek (Menu, Matematika, Čeština) se nepřenáší, jen by zabírala místo v odkazu.
@@ -118,7 +121,7 @@
 
   // ── garon.cz, stránka appky: jednou zajít pro data na starou adresu ────────
   function vyzvednout() {
-    if (!appkaZCesty(location.pathname) || !beznaKarta()) return;
+    if (CHODI_PRO_DATA.indexOf(appkaZCesty(location.pathname)) < 0 || !beznaKarta()) return;
     if (cti(localStorage, ZNACKA) !== null) return;
     if (cti(sessionStorage, TAH) !== null) return;
     // Bez fungujícího úložiště by se chodilo pořád dokola, proto radši nic.
