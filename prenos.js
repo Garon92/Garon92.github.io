@@ -37,10 +37,14 @@
   function zapis(uloziste, klic, hodnota) {
     try { uloziste.setItem(klic, hodnota); return uloziste.getItem(klic) === hodnota; } catch (e) { return false; }
   }
+  /** Na garon.cz má appka adresu malými písmeny (/kartypronas/), na staré jako repozitář. */
   function appkaZCesty(cesta) {
     var prvni = String(cesta).split('/')[1] || '';
-    return APPKY.indexOf(prvni) >= 0 ? prvni : null;
+    for (var i = 0; i < APPKY.length; i++) if (prvni === APPKY[i] || prvni === APPKY[i].toLowerCase()) return APPKY[i];
+    return null;
   }
+  /** Zbytek cesty za jménem appky, i s lomítkem. */
+  function zaAppkou(cesta, appka) { return cesta.slice(appka.length + 1); }
   /** Běžná karta prohlížeče s internetem, ne rámeček ani appka na ploše. */
   function beznaKarta() {
     try {
@@ -121,7 +125,8 @@
 
   // ── garon.cz, stránka appky: jednou zajít pro data na starou adresu ────────
   function vyzvednout() {
-    if (CHODI_PRO_DATA.indexOf(appkaZCesty(location.pathname)) < 0 || !beznaKarta()) return;
+    var appka = appkaZCesty(location.pathname);
+    if (CHODI_PRO_DATA.indexOf(appka) < 0 || !beznaKarta()) return;
     if (cti(localStorage, ZNACKA) !== null) return;
     if (cti(sessionStorage, TAH) !== null) return;
     // Bez fungujícího úložiště by se chodilo pořád dokola, proto radši nic.
@@ -129,7 +134,7 @@
     if (!zapis(localStorage, 'garon:prenos-zkouska', '1')) return;
     try { localStorage.removeItem('garon:prenos-zkouska'); } catch (e) { /* nic */ }
     skryj();
-    location.replace('https://' + STARA + location.pathname + location.search + location.hash);
+    location.replace('https://' + STARA + '/' + appka + zaAppkou(location.pathname, appka) + location.search + location.hash);
   }
 
   // ── garon.cz/prenos/: zapsat a pokračovat ──────────────────────────────────
@@ -186,11 +191,11 @@
   function bezpecnaCesta(c) {
     if (typeof c !== 'string' || c.charAt(0) !== '/' || c.charAt(1) === '/' || c.indexOf('\\') >= 0) return null;
     var appka = appkaZCesty(c);
-    if (!appka || c.indexOf('/' + appka + '/') !== 0) return null;
+    if (!appka || zaAppkou(c, appka).charAt(0) !== '/') return null;
     try {
       var url = new URL(c, location.origin);
       if (url.origin !== location.origin || appkaZCesty(url.pathname) !== appka) return null;
-      return url.pathname + url.search + url.hash;
+      return '/' + appka.toLowerCase() + zaAppkou(url.pathname, appka) + url.search + url.hash;
     } catch (e) { return null; }
   }
   function prijmout() {
@@ -208,7 +213,7 @@
         var stara = document.querySelector('[data-prenos-odkaz="stara"]');
         var nova = document.querySelector('[data-prenos-odkaz="nova"]');
         if (stara) stara.setAttribute('href', 'https://' + STARA + '/' + appka + '/?zustat=1');
-        if (nova) nova.setAttribute('href', '/' + appka + '/');
+        if (nova) nova.setAttribute('href', '/' + appka.toLowerCase() + '/');
       };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', doplnit);
       else doplnit();

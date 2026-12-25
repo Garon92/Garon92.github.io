@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="unsafe-url">
+<title>Přenos na garon.cz</title>
+<!-- Projekty z téhle adresy běží na garon.cz. Prohlížeč sem při prvním otevření jednou zajde pro uložené věci
+     a hned se vrátí; všechno dělá garon.cz/stehovani.js. -->
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #edf0e8; color: #14232a; font: 18px/1.5 system-ui, sans-serif; }
+  @media (prefers-color-scheme: dark) { body { background: #0f191d; color: #e9eee6; } }
+  p { padding: 24px; text-align: center; opacity: 0; animation: ukaz .3s 1s forwards; }
+  @keyframes ukaz { to { opacity: 1; } }
+</style>
+<script>
+  // Kdyby se skript nenačetl, rovnou zpátky do appky.
+  function zpatky() {
+    var c = new URLSearchParams(location.search).get('zpet') || '/';
+    if (!/^\/(?![\/\\])/.test(c)) c = '/';
+    location.replace('https://garon.cz' + c + (c.indexOf('?') < 0 ? '?' : '&') + 'zustat=1' + location.hash);
+  }
+</script>
+<script src="https://garon.cz/stehovani.js" onerror="zpatky()"></script>
+</head>
+<body><p>Přenáším uložené věci na garon.cz…</p></body>
+</html>
